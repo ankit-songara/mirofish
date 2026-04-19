@@ -20,7 +20,6 @@ dependencies = [
     "zep-cloud==3.13.0",
     
     # OASIS 社交媒体模拟
-    "camel-oasis==0.2.5",
     "camel-ai==0.2.78",
     
     # 文件处理
