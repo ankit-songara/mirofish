@@ -224,8 +224,17 @@ const handleNewProject = async () => {
       addLog(`Error generating ontology: ${error.value}`)
     }
   } catch (err) {
+    console.error('Full error:', err)
+    console.error('Response data:', err.response?.data)
+    console.error('Response status:', err.response?.status)
     error.value = err.message
     addLog(`Exception in handleNewProject: ${err.message}`)
+    if (err.response?.data?.error) {
+      addLog(`Backend error: ${err.response.data.error}`)
+    }
+    if (err.response?.data?.traceback) {
+      console.error('Backend traceback:', err.response.data.traceback)
+    }
   } finally {
     loading.value = false
   }

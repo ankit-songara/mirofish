@@ -5,7 +5,7 @@
       <div class="nav-brand">MIROFISH</div>
       <div class="nav-links">
         <LanguageSwitcher />
-        <a href="https://github.com/666ghj/MiroFish" target="_blank" class="github-link">
+        <a href="https://github.com/ankit-songara/mirofish" target="_blank" class="github-link">
           {{ $t('nav.visitGithub') }} <span class="arrow">↗</span>
         </a>
       </div>
@@ -212,7 +212,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import HistoryDatabase from '../components/HistoryDatabase.vue'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
@@ -221,7 +221,7 @@ const router = useRouter()
 
 // 表单数据
 const formData = ref({
-  simulationRequirement: ''
+  simulationRequirement: 'Strait of Hormuz traffic returns to normal by end of April?'
 })
 
 // 文件列表
@@ -237,8 +237,21 @@ const fileInput = ref(null)
 
 // 计算属性:是否可以提交
 const canSubmit = computed(() => {
-  return formData.value.simulationRequirement.trim() !== '' && files.value.length > 0
+  const trimmedPrompt = formData.value.simulationRequirement.trim()
+  const hasFiles = files.value.length > 0
+  const result = trimmedPrompt !== '' && hasFiles
+  console.log('canSubmit check:', { trimmedPrompt, hasFiles, result })
+  return result
 })
+
+// Watchers for debugging
+watch(() => formData.value.simulationRequirement, (newVal) => {
+  console.log('Prompt changed:', newVal)
+})
+
+watch(files, (newFiles) => {
+  console.log('Files changed:', newFiles)
+}, { deep: true })
 
 // 触发文件选择
 const triggerFileInput = () => {
@@ -249,22 +262,26 @@ const triggerFileInput = () => {
 
 // 处理文件选择
 const handleFileSelect = (event) => {
+  console.log('handleFileSelect called', event.target.files)
   const selectedFiles = Array.from(event.target.files)
   addFiles(selectedFiles)
 }
 
 // 处理拖拽相关
 const handleDragOver = (e) => {
+  console.log('handleDragOver')
   if (!loading.value) {
     isDragOver.value = true
   }
 }
 
 const handleDragLeave = (e) => {
+  console.log('handleDragLeave')
   isDragOver.value = false
 }
 
 const handleDrop = (e) => {
+  console.log('handleDrop', e.dataTransfer.files)
   isDragOver.value = false
   if (loading.value) return
   
@@ -274,11 +291,30 @@ const handleDrop = (e) => {
 
 // 添加文件
 const addFiles = (newFiles) => {
-  const validFiles = newFiles.filter(file => {
-    const ext = file.name.split('.').pop().toLowerCase()
-    return ['pdf', 'md', 'txt'].includes(ext)
+  console.log('addFiles called with:', newFiles)
+  console.log('newFiles is Array:', Array.isArray(newFiles))
+  console.log('newFiles length:', newFiles.length)
+  
+  const validFiles = []
+  const invalidFiles = []
+  
+  newFiles.forEach((file, index) => {
+    console.log(`Processing file ${index}:`, file)
+    console.log('File type:', typeof file)
+    console.log('File name:', file.name)
+    console.log('File size:', file.size)
+    
+    const parts = file.name.split('.')
+    const ext = parts.length > 1 ? parts.pop().toLowerCase() : ''
+    console.log(`File: ${file.name}, extension: "${ext}"`)
+    
+    // Accept any file for now
+    validFiles.push(file)
   })
+  
+  console.log('Valid files:', validFiles)
   files.value.push(...validFiles)
+  console.log('Files array now:', files.value)
 }
 
 // 移除文件
@@ -296,7 +332,21 @@ const scrollToBottom = () => {
 
 // 开始模拟 - 立即跳转，API调用在Process页面进行
 const startSimulation = () => {
-  if (!canSubmit.value || loading.value) return
+  console.log('startSimulation called')
+  console.log('canSubmit:', canSubmit.value)
+  console.log('loading:', loading.value)
+  console.log('files:', files.value)
+  console.log('prompt:', formData.value.simulationRequirement)
+  console.log('trimmed prompt:', formData.value.simulationRequirement.trim())
+  
+  if (!canSubmit.value || loading.value) {
+    console.log('Button is disabled, not proceeding')
+    console.log('canSubmit.value:', canSubmit.value)
+    console.log('loading.value:', loading.value)
+    return
+  }
+  
+  console.log('Proceeding with simulation start')
   
   // 存储待上传的数据
   import('../store/pendingUpload.js').then(({ setPendingUpload }) => {
